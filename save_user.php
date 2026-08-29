@@ -842,6 +842,9 @@ function showError($message)
           content="width=device-width, initial-scale=1.0">
 
     <title>Registration Error - Online Exam Registration System</title>
+       <link rel="icon"
+          type="image/jpg"
+          href="favicon.jpg">
 
     <link rel="stylesheet"
           href="style.css">

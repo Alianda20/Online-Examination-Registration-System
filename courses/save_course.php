@@ -565,6 +565,9 @@ if ($stmt->execute()) {
     <title>
         Course Error - Online Exam Registration System
     </title>
+    <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <style>
 

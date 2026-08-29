@@ -55,6 +55,9 @@ $stmt->close();
     >
 
     <title>Edit Course - Online Exam Registration System</title>
+    <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <style>
 

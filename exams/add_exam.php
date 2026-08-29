@@ -39,7 +39,9 @@ $courses = $stmt->get_result();
     >
 
     <title>Create Examination - Online Exam Registration System</title>
-
+<link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <style>
 

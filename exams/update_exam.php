@@ -240,7 +240,9 @@ $conn->close();
             ? "Examination Updated"
             : "Update Failed"; ?>
     </title>
-
+<link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <style>
 

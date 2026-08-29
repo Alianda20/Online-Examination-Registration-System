@@ -365,6 +365,9 @@ mysqli_close($conn);
     <meta charset="UTF-8">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <title>
         <?php
@@ -768,6 +771,7 @@ mysqli_close($conn);
         <div class="header-title">
             ONLINE EXAM REGISTRATION SYSTEM
         </div>
+        
 
     </header>
 

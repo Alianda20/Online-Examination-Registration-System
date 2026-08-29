@@ -195,6 +195,9 @@ if ($stmt->execute()) {
     <title>
         Student Deleted - Online Exam Registration System
     </title>
+    <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <link
         rel="stylesheet"

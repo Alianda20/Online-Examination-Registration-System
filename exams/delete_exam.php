@@ -104,7 +104,9 @@ $delete_success = $stmt->execute();
     <title>
         Delete Examination - Online Exam Registration System
     </title>
-
+<link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <style>
 

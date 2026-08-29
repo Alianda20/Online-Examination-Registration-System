@@ -44,7 +44,9 @@ function showMessage($title, $message, $type = "success")
             <?php echo htmlspecialchars($title); ?>
             - Online Exam Registration System
         </title>
-
+<link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
         <style>
 
             * {

@@ -343,6 +343,9 @@ if ($stmt->execute()) {
     <title>
         Student Updated - Online Exam Registration System
     </title>
+    <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <link
         rel="stylesheet"

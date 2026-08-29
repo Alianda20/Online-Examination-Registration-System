@@ -11,7 +11,9 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Login - Online Exam Registration System</title>
-
+   <link rel="icon"
+          type="image/jpg"
+          href="favicon.jpg">
     <style>
 
         * {

@@ -55,6 +55,9 @@ if (!$course_result) {
     <title>
         Register Student - Online Exam Registration System
     </title>
+       <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <link rel="stylesheet" href="../style.css">
 

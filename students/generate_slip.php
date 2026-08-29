@@ -380,6 +380,9 @@ if ($registration['status'] !== 'Approved') {
         );
         ?>
     </title>
+    <link rel="icon"
+          type="image/jpg"
+          href="../favicon.jpg">
 
     <link rel="stylesheet"
           href="../style.css">
@@ -1622,7 +1625,7 @@ if ($registration['status'] !== 'Approved') {
 
 
         <a
-            href="my_registrations.php"
+            href="../registrations/my_registrations.php"
             class="action-button back-button"
         >
 
