@@ -15,6 +15,32 @@ Administrator
 •	View system activity logs.
 •	Generate reports.
 
+Administrator Account Setup
+
+For security purposes, administrator accounts cannot be created through the public registration page. The registration page is restricted to student accounts.
+
+An administrator is created manually using the create_admin.php script included in the project.
+
+Creating an Administrator
+Make sure XAMPP and MySQL are running.
+Open the project folder in the terminal:
+cd C:\xampp\htdocs\online_exam_system
+Run the administrator creation script:
+php create_admin.php
+Enter the administrator's:
+Full name
+Email address
+Password
+The script securely hashes the password and stores the administrator account in the users table with the role set to admin.
+
+The administrator can then use the credentials to log in through the normal login page and access the administrative functions of the system.
+
+Security Note
+
+The administrator creation script is intended for system setup and authorized administrators only. The admin role is not available on the public registration form, preventing ordinary users from creating administrator accounts.
+
+Note: PHP must be installed and added to the system PATH for the php create_admin.php command to work.
+
 Student
 •	Secure student login.
 •	View available examinations.
