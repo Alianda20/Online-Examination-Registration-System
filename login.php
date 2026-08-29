@@ -390,7 +390,7 @@ session_start();
                 </div>
 
                 <h2 class="login-title">
-                    Student Login
+                    Login Page
                 </h2>
 
                 <p class="login-description">

@@ -1,5 +1,6 @@
-```php
 <?php
+
+session_start();
 
 include("db.php");
 
@@ -12,7 +13,6 @@ $full_name = trim($_POST['full_name'] ?? '');
 $email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 $confirm_password = $_POST['confirm_password'] ?? '';
-$role = $_POST['role'] ?? '';
 
 
 // ======================================================
@@ -23,11 +23,10 @@ if (
     empty($full_name) ||
     empty($email) ||
     empty($password) ||
-    empty($confirm_password) ||
-    empty($role)
+    empty($confirm_password)
 ) {
 
-    showError("Please fill in all fields.");
+    die("Please fill in all required fields.");
 
 }
 
@@ -38,46 +37,35 @@ if (
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-    showError("Please enter a valid email address.");
+    die("Please enter a valid email address.");
 
 }
 
 
 // ======================================================
-// 4. CHECK PASSWORD MATCH
+// 4. CHECK PASSWORDS
 // ======================================================
 
 if ($password !== $confirm_password) {
 
-    showError("Passwords do not match.");
+    die("Passwords do not match.");
 
 }
 
 
 // ======================================================
-// 5. CHECK PASSWORD LENGTH
+// 5. VALIDATE PASSWORD LENGTH
 // ======================================================
 
 if (strlen($password) < 6) {
 
-    showError("Password must be at least 6 characters long.");
+    die("Password must be at least 6 characters long.");
 
 }
 
 
 // ======================================================
-// 6. VALIDATE ROLE
-// ======================================================
-
-if ($role !== "student" && $role !== "admin") {
-
-    showError("Invalid role selected.");
-
-}
-
-
-// ======================================================
-// 7. CHECK DUPLICATE EMAIL
+// 6. CHECK DUPLICATE EMAIL
 // ======================================================
 
 $stmt = $conn->prepare(
@@ -86,33 +74,31 @@ $stmt = $conn->prepare(
      WHERE email = ?"
 );
 
-if (!$stmt) {
-
-    showError("Unable to process registration. Please try again.");
-
-}
-
-$stmt->bind_param("s", $email);
+$stmt->bind_param(
+    "s",
+    $email
+);
 
 $stmt->execute();
 
 $result = $stmt->get_result();
 
+
 if ($result->num_rows > 0) {
 
     $stmt->close();
+    $conn->close();
 
-    showError(
-        "Email already exists. Please use another email address."
-    );
+    die("An account with this email address already exists. Please use another email.");
 
 }
+
 
 $stmt->close();
 
 
 // ======================================================
-// 8. HASH PASSWORD
+// 7. HASH PASSWORD
 // ======================================================
 
 $hashed_password = password_hash(
@@ -122,20 +108,27 @@ $hashed_password = password_hash(
 
 
 // ======================================================
-// 9. INSERT USER
+// 8. AUTOMATICALLY SET ROLE TO STUDENT
+// ======================================================
+
+$role = "student";
+
+
+// ======================================================
+// 9. INSERT STUDENT ACCOUNT
 // ======================================================
 
 $stmt = $conn->prepare(
     "INSERT INTO users
-    (full_name, email, password, role)
+    (
+        full_name,
+        email,
+        password,
+        role
+    )
     VALUES (?, ?, ?, ?)"
 );
 
-if (!$stmt) {
-
-    showError("Unable to create your account. Please try again.");
-
-}
 
 $stmt->bind_param(
     "ssss",
@@ -147,14 +140,10 @@ $stmt->bind_param(
 
 
 // ======================================================
-// 10. SAVE USER
+// 10. SAVE ACCOUNT
 // ======================================================
 
 if ($stmt->execute()) {
-
-    $stmt->close();
-
-    $conn->close();
 
 ?>
 
@@ -168,20 +157,67 @@ if ($stmt->execute()) {
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Registration Successful - Online Exam Registration System</title>
+    <title>Registration Successful</title>
 
-    <link rel="stylesheet"
-          href="style.css">
+    <link rel="icon"
+          type="image/jpg"
+          href="favicon.jpg">
+
 
     <style>
 
-        /* =========================================
-           PAGE
-        ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-        .message-page {
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f4f8fc;
 
             min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+
+            color: #17365d;
+        }
+
+
+        .header {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #0b3d91,
+                    #082b66
+                );
+
+            color: white;
+
+            padding: 18px 40px;
+
+            font-size: 20px;
+
+            font-weight: bold;
+
+            box-shadow:
+                0 3px 10px
+                rgba(0, 0, 0, 0.15);
+        }
+
+
+        .main {
+
+            flex: 1;
 
             display: flex;
 
@@ -189,25 +225,17 @@ if ($stmt->execute()) {
 
             justify-content: center;
 
-            padding: 30px 20px;
-
-            background: #f4f7fb;
+            padding: 40px 20px;
         }
 
 
-        /* =========================================
-           MESSAGE CARD
-        ========================================= */
-
         .message-card {
 
-            width: 100%;
+            width: 650px;
 
-            max-width: 650px;
+            max-width: 100%;
 
-            background: #ffffff;
-
-            border: 1px solid #dce5ef;
+            background: white;
 
             border-radius: 12px;
 
@@ -215,19 +243,13 @@ if ($stmt->execute()) {
 
             text-align: center;
 
+            border: 1px solid #dce5ef;
+
             box-shadow:
-                0 8px 30px rgba(
-                    0,
-                    0,
-                    0,
-                    0.08
-                );
+                0 8px 30px
+                rgba(0, 0, 0, 0.10);
         }
 
-
-        /* =========================================
-           SUCCESS ICON
-        ========================================= */
 
         .success-icon {
 
@@ -235,7 +257,7 @@ if ($stmt->execute()) {
 
             height: 75px;
 
-            margin: 0 auto 22px;
+            margin: 0 auto 20px;
 
             border-radius: 50%;
 
@@ -255,25 +277,17 @@ if ($stmt->execute()) {
         }
 
 
-        /* =========================================
-           HEADING
-        ========================================= */
-
-        .message-card h1 {
-
-            margin: 0 0 12px;
+        h1 {
 
             color: #123b70;
 
             font-size: 28px;
+
+            margin-bottom: 12px;
         }
 
 
-        /* =========================================
-           DESCRIPTION
-        ========================================= */
-
-        .message-card > p {
+        .message {
 
             color: #65788e;
 
@@ -281,15 +295,11 @@ if ($stmt->execute()) {
 
             line-height: 1.6;
 
-            margin: 0 0 25px;
+            margin-bottom: 25px;
         }
 
 
-        /* =========================================
-           ACCOUNT DETAILS
-        ========================================= */
-
-        .account-details {
+        .account-info {
 
             background: #f7faff;
 
@@ -297,33 +307,29 @@ if ($stmt->execute()) {
 
             border-radius: 8px;
 
-            padding: 20px;
-
-            margin-bottom: 25px;
+            padding: 18px;
 
             text-align: left;
+
+            margin-bottom: 25px;
         }
 
 
-        .account-details p {
+        .account-info p {
 
-            margin: 10px 0;
-
-            color: #53677d;
+            margin: 9px 0;
 
             font-size: 14px;
+
+            color: #53677d;
         }
 
 
-        .account-details strong {
+        .account-info strong {
 
             color: #123b70;
         }
 
-
-        /* =========================================
-           LOGIN BUTTON
-        ========================================= */
 
         .login-button {
 
@@ -333,7 +339,7 @@ if ($stmt->execute()) {
 
             background: #0b3d91;
 
-            color: #ffffff;
+            color: white;
 
             text-decoration: none;
 
@@ -343,10 +349,7 @@ if ($stmt->execute()) {
 
             font-weight: bold;
 
-            transition:
-                background 0.2s ease,
-                transform 0.2s ease,
-                box-shadow 0.2s ease;
+            transition: 0.2s;
         }
 
 
@@ -355,42 +358,26 @@ if ($stmt->execute()) {
             background: #082b66;
 
             transform: translateY(-2px);
-
-            box-shadow:
-                0 5px 12px rgba(
-                    11,
-                    61,
-                    145,
-                    0.20
-                );
         }
 
 
-        /* =========================================
-           FOOTER
-        ========================================= */
+        .footer {
 
-        .message-footer {
+            text-align: center;
 
-            margin-top: 22px;
+            padding: 17px;
 
-            color: #8a9aad;
+            background: white;
 
-            font-size: 12px;
+            border-top: 1px solid #e0e6ed;
+
+            color: #718096;
+
+            font-size: 13px;
         }
 
-
-        /* =========================================
-           MOBILE
-        ========================================= */
 
         @media (max-width: 600px) {
-
-            .message-page {
-
-                padding: 20px 15px;
-            }
-
 
             .message-card {
 
@@ -398,17 +385,11 @@ if ($stmt->execute()) {
             }
 
 
-            .message-card h1 {
+            .header {
 
-                font-size: 24px;
-            }
+                padding: 16px 20px;
 
-
-            .login-button {
-
-                width: 100%;
-
-                box-sizing: border-box;
+                font-size: 16px;
             }
 
         }
@@ -421,13 +402,17 @@ if ($stmt->execute()) {
 <body>
 
 
-<div class="message-page">
+<header class="header">
 
+    🎓 ONLINE EXAM REGISTRATION SYSTEM
+
+</header>
+
+
+<main class="main">
 
     <div class="message-card">
 
-
-        <!-- Success Icon -->
 
         <div class="success-icon">
 
@@ -436,8 +421,6 @@ if ($stmt->execute()) {
         </div>
 
 
-        <!-- Heading -->
-
         <h1>
 
             Registration Successful!
@@ -445,25 +428,21 @@ if ($stmt->execute()) {
         </h1>
 
 
-        <!-- Message -->
+        <p class="message">
 
-        <p>
-
-            Your account has been created successfully.
-            You can now log in to the Online Exam
-            Registration System.
+            Your student account has been created
+            successfully. You can now log in to the
+            examination registration system.
 
         </p>
 
 
-        <!-- Account Details -->
-
-        <div class="account-details">
+        <div class="account-info">
 
             <p>
 
                 <strong>
-                    Name:
+                    Full Name:
                 </strong>
 
                 <?php
@@ -492,40 +471,34 @@ if ($stmt->execute()) {
                     Account Type:
                 </strong>
 
-                <?php
-                echo htmlspecialchars(
-                    ucfirst($role)
-                );
-                ?>
+                Student
 
             </p>
 
         </div>
 
 
-        <!-- Login -->
-
         <a
             href="login.php"
             class="login-button"
         >
 
-            Login to Your Account
+            🔐 Login to Your Account
 
         </a>
 
 
-        <div class="message-footer">
-
-            Online Exam Registration System
-
-        </div>
-
-
     </div>
 
+</main>
 
-</div>
+
+<footer class="footer">
+
+    © 2026 Online Exam Registration System.
+    All Rights Reserved.
+
+</footer>
 
 
 </body>
@@ -536,12 +509,6 @@ if ($stmt->execute()) {
 
 } else {
 
-    $error_message = $stmt->error;
-
-    $stmt->close();
-
-    $conn->close();
-
 ?>
 
 <!DOCTYPE html>
@@ -554,20 +521,61 @@ if ($stmt->execute()) {
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Registration Failed - Online Exam Registration System</title>
+    <title>Registration Failed</title>
 
-    <link rel="stylesheet"
-          href="style.css">
+    <link rel="icon"
+          type="image/jpg"
+          href="favicon.jpg">
+
 
     <style>
 
-        /* =========================================
-           PAGE
-        ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-        .message-page {
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f4f8fc;
 
             min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+        }
+
+
+        .header {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #0b3d91,
+                    #082b66
+                );
+
+            color: white;
+
+            padding: 18px 40px;
+
+            font-size: 20px;
+
+            font-weight: bold;
+        }
+
+
+        .main {
+
+            flex: 1;
 
             display: flex;
 
@@ -575,53 +583,39 @@ if ($stmt->execute()) {
 
             justify-content: center;
 
-            padding: 30px 20px;
-
-            background: #f4f7fb;
+            padding: 40px 20px;
         }
 
-
-        /* =========================================
-           ERROR CARD
-        ========================================= */
 
         .message-card {
 
+            max-width: 600px;
+
             width: 100%;
 
-            max-width: 650px;
+            background: white;
 
-            background: #ffffff;
-
-            border: 1px solid #dce5ef;
+            padding: 40px;
 
             border-radius: 12px;
 
-            padding: 45px;
-
             text-align: center;
 
+            border: 1px solid #dce5ef;
+
             box-shadow:
-                0 8px 30px rgba(
-                    0,
-                    0,
-                    0,
-                    0.08
-                );
+                0 8px 30px
+                rgba(0, 0, 0, 0.10);
         }
 
 
-        /* =========================================
-           ERROR ICON
-        ========================================= */
-
         .error-icon {
 
-            width: 75px;
+            width: 70px;
 
-            height: 75px;
+            height: 70px;
 
-            margin: 0 auto 22px;
+            margin: 0 auto 20px;
 
             border-radius: 50%;
 
@@ -635,29 +629,19 @@ if ($stmt->execute()) {
 
             justify-content: center;
 
-            font-size: 38px;
+            font-size: 35px;
 
             font-weight: bold;
         }
 
 
-        /* =========================================
-           HEADING
-        ========================================= */
-
-        .message-card h1 {
-
-            margin: 0 0 12px;
+        h1 {
 
             color: #123b70;
 
-            font-size: 28px;
+            margin-bottom: 20px;
         }
 
-
-        /* =========================================
-           ERROR MESSAGE
-        ========================================= */
 
         .error-message {
 
@@ -665,87 +649,55 @@ if ($stmt->execute()) {
 
             border: 1px solid #f1caca;
 
-            border-radius: 7px;
-
-            padding: 16px;
-
             color: #842029;
 
-            margin: 20px 0 25px;
+            padding: 15px;
+
+            border-radius: 7px;
+
+            margin-bottom: 25px;
 
             font-size: 14px;
-
-            line-height: 1.5;
         }
 
 
-        /* =========================================
-           BACK BUTTON
-        ========================================= */
-
-        .back-button {
+        .button {
 
             display: inline-block;
 
-            padding: 12px 24px;
+            padding: 12px 22px;
 
             background: #0b3d91;
 
-            color: #ffffff;
+            color: white;
 
             text-decoration: none;
 
             border-radius: 6px;
 
-            font-size: 14px;
-
             font-weight: bold;
-
-            transition:
-                background 0.2s ease,
-                transform 0.2s ease;
         }
 
 
-        .back-button:hover {
+        .button:hover {
 
             background: #082b66;
-
-            transform: translateY(-2px);
         }
 
 
-        /* =========================================
-           MOBILE
-        ========================================= */
+        .footer {
 
-        @media (max-width: 600px) {
+            text-align: center;
 
-            .message-page {
+            padding: 17px;
 
-                padding: 20px 15px;
-            }
+            background: white;
 
+            border-top: 1px solid #e0e6ed;
 
-            .message-card {
+            color: #718096;
 
-                padding: 30px 20px;
-            }
-
-
-            .message-card h1 {
-
-                font-size: 24px;
-            }
-
-
-            .back-button {
-
-                width: 100%;
-
-                box-sizing: border-box;
-            }
-
+            font-size: 13px;
         }
 
     </style>
@@ -756,13 +708,17 @@ if ($stmt->execute()) {
 <body>
 
 
-<div class="message-page">
+<header class="header">
 
+    🎓 ONLINE EXAM REGISTRATION SYSTEM
+
+</header>
+
+
+<main class="main">
 
     <div class="message-card">
 
-
-        <!-- Error Icon -->
 
         <div class="error-icon">
 
@@ -770,8 +726,6 @@ if ($stmt->execute()) {
 
         </div>
 
-
-        <!-- Heading -->
 
         <h1>
 
@@ -780,14 +734,12 @@ if ($stmt->execute()) {
         </h1>
 
 
-        <!-- Error -->
-
         <div class="error-message">
 
             <?php
 
             echo htmlspecialchars(
-                $error_message
+                $stmt->error
             );
 
             ?>
@@ -795,11 +747,9 @@ if ($stmt->execute()) {
         </div>
 
 
-        <!-- Back -->
-
         <a
             href="register.php"
-            class="back-button"
+            class="button"
         >
 
             ← Back to Registration
@@ -809,8 +759,15 @@ if ($stmt->execute()) {
 
     </div>
 
+</main>
 
-</div>
+
+<footer class="footer">
+
+    © 2026 Online Exam Registration System.
+    All Rights Reserved.
+
+</footer>
 
 
 </body>
@@ -823,259 +780,11 @@ if ($stmt->execute()) {
 
 
 // ======================================================
-// FUNCTION: DISPLAY VALIDATION ERROR
+// 11. CLOSE CONNECTION
 // ======================================================
 
-function showError($message)
-{
+$stmt->close();
+
+$conn->close();
 
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Registration Error - Online Exam Registration System</title>
-       <link rel="icon"
-          type="image/jpg"
-          href="favicon.jpg">
-
-    <link rel="stylesheet"
-          href="style.css">
-
-    <style>
-
-        .message-page {
-
-            min-height: 100vh;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            padding: 30px 20px;
-
-            background: #f4f7fb;
-        }
-
-
-        .message-card {
-
-            width: 100%;
-
-            max-width: 650px;
-
-            background: #ffffff;
-
-            border: 1px solid #dce5ef;
-
-            border-radius: 12px;
-
-            padding: 45px;
-
-            text-align: center;
-
-            box-shadow:
-                0 8px 30px rgba(
-                    0,
-                    0,
-                    0,
-                    0.08
-                );
-        }
-
-
-        .error-icon {
-
-            width: 75px;
-
-            height: 75px;
-
-            margin: 0 auto 22px;
-
-            border-radius: 50%;
-
-            background: #fdebec;
-
-            color: #dc3545;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-size: 38px;
-
-            font-weight: bold;
-        }
-
-
-        .message-card h1 {
-
-            margin: 0 0 12px;
-
-            color: #123b70;
-
-            font-size: 28px;
-        }
-
-
-        .error-message {
-
-            background: #fff5f5;
-
-            border: 1px solid #f1caca;
-
-            border-radius: 7px;
-
-            padding: 16px;
-
-            color: #842029;
-
-            margin: 20px 0 25px;
-
-            font-size: 14px;
-
-            line-height: 1.5;
-        }
-
-
-        .back-button {
-
-            display: inline-block;
-
-            padding: 12px 24px;
-
-            background: #0b3d91;
-
-            color: #ffffff;
-
-            text-decoration: none;
-
-            border-radius: 6px;
-
-            font-size: 14px;
-
-            font-weight: bold;
-
-            transition:
-                background 0.2s ease,
-                transform 0.2s ease;
-        }
-
-
-        .back-button:hover {
-
-            background: #082b66;
-
-            transform: translateY(-2px);
-        }
-
-
-        @media (max-width: 600px) {
-
-            .message-page {
-
-                padding: 20px 15px;
-            }
-
-
-            .message-card {
-
-                padding: 30px 20px;
-            }
-
-
-            .message-card h1 {
-
-                font-size: 24px;
-            }
-
-
-            .back-button {
-
-                width: 100%;
-
-                box-sizing: border-box;
-            }
-
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-
-<div class="message-page">
-
-
-    <div class="message-card">
-
-
-        <div class="error-icon">
-
-            !
-
-        </div>
-
-
-        <h1>
-
-            Registration Error
-
-        </h1>
-
-
-        <div class="error-message">
-
-            <?php
-
-            echo htmlspecialchars($message);
-
-            ?>
-
-        </div>
-
-
-        <a
-            href="register.php"
-            class="back-button"
-        >
-
-            ← Back to Registration
-
-        </a>
-
-
-    </div>
-
-
-</div>
-
-
-</body>
-
-</html>
-
-<?php
-
-    $conn->close();
-
-    exit();
-
-}
-
-?>
-```
